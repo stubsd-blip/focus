@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>היטסטר עברי</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Rubik,Arial,sans-serif;background:radial-gradient(circle at 50% 20%,#3b1c6e,#120a24 70%);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px}
+.wrap{width:100%;max-width:420px;text-align:center}
+h1{margin:0 0 4px;font-size:30px;font-weight:900;letter-spacing:.5px}
+.count{opacity:.7;margin-bottom:22px}
+.card{background:#1e1338;border-radius:28px;padding:28px 22px;box-shadow:0 20px 60px #0008}
+.disc{width:190px;height:190px;margin:0 auto 22px;border-radius:50%;border:none;cursor:pointer;
+background:repeating-radial-gradient(circle,#111 0 3px,#222 3px 6px);position:relative;box-shadow:0 0 0 6px #ff3d7f55}
+.disc::after{content:"▶";position:absolute;inset:62px;border-radius:50%;background:#ff3d7f;color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;padding-right:6px}
+.disc.on{animation:spin 3s linear infinite}.disc.on::after{content:"❚❚";padding:0;font-size:22px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:6px;background:#ffffff22;border-radius:3px;overflow:hidden;margin-bottom:22px}.bar i{display:block;height:100%;width:0;background:#ff3d7f}
+.ans{min-height:150px;display:flex;flex-direction:column;justify-content:center}
+.year{font-size:64px;font-weight:900;color:#ffd23d;line-height:1}
+.t{font-size:24px;font-weight:700;margin-top:8px}.a{opacity:.8;margin-top:4px}
+.ans a{color:#1ed760;margin-top:10px;font-size:14px}
+.q{font-size:60px;opacity:.25}
+.btns{display:flex;gap:10px;margin-top:18px}
+button.b{flex:1;font:700 18px Rubik,sans-serif;padding:16px;border-radius:16px;border:none;cursor:pointer}
+.rev{background:#ffd23d;color:#221}.nxt{background:#ffffff1a;color:#fff}
+.err{color:#ff9;font-size:14px;min-height:18px;margin-top:8px}
+</style></head><body><div class="wrap">
+<h1>היטסטר עברי 🎵</h1><div class="count" id="count"></div>
+<div class="card">
+<button class="disc" id="disc" aria-label="נגן"></button>
+<div class="bar"><i id="prog"></i></div>
+<div class="ans" id="ans"></div>
+<div class="btns"><button class="b rev" id="rev">גלה</button><button class="b nxt" id="nxt">השיר הבא</button></div>
+<div class="err" id="err"></div>
+</div></div>
+<audio id="au" preload="auto"></audio>
+<script>
+const S=[["3xTtlEPbjYQ0qSkeBgXbcX", "על כפיו יביא", "רבקה זוהר", 1969, "271c6ce9dd32d6f57026323d48b0d40e4c2880f3"], ["5qR6DAU5mUa6lqT2dN36LJ", "פתאום עכשיו פתאום היום", "שלמה ארצי", 1970, "c43b81258f0c9f1852693d55327b4991ab3d1769"], ["0QCRrwtmGxKA7RBaMNV5Vp", "מתוק מתוק", "להקת פיקוד הצפון", 1971, "0f7100c7aa173930e1e477eee4a3f648d08ff398"], ["2eLSCN5L6N1FnU6QCfidO4", "היום היום", "שלישיית פיקוד המרכז", 1972, "f594ed15aecf587aed404868aaa9884968d6a241"], ["3Nc7GfiHjrdIpDQcisMYMf", "המגפיים של ברוך", "כוורת", 1973, "6d47996b0af71aa235caa8566b34973052d170f8"], ["3EH0Axw8kS7AZXToL6xAP3", "נתתי לה חיי", "כוורת", 1974, "e1ca08b35145768c1f0fbf420de6a1f6ba735af7"], ["7Ahn98lLGN5wq7WoC8i9Cq", "גולית", "כוורת", 1975, "c756b2768af6e6ff06c10257df1928f5323885be"], ["7GQJGbQXG0V6O2p1QBhkhx", "רוצי שמוליק", "אריאל זילבר", 1976, "75b3f5529becb840c8d3406a9dfec0f5625e712d"], ["20oy7EZyjvH3xvm7r1HAqK", "סליחות", "יהודית רביץ", 1977, "34652452d2b8ff41ba992a3059562e340d1247be"], ["7IWtwb4ffSlxcyWeq4XIok", "נאסף תשרי", "צביקה פיק", 1978, "d1587d3521047c04a190727d008809b2690db0ff"], ["557ZG0nAvOppPxR3e1DP42", "הללויה", "חלב ודבש וגלי עטרי", 1979, "54d7dd8e0eea2d4d5afedc6b025e275ad3a00ea2"], ["1vgT99ZVku4fUjaGhISM2D", "גלגל ענק", "חלב ודבש וגלי עטרי", 1980, "c0a25c57142db0f58e0a64ece3c10264c805ed1c"], ["617PmmsrRatBBPRfWJI7lM", "אני ואתה", "אריק איינשטיין", 1971, "51ac0df767a90fc642bccbf17ad9da5e65d0f080"], ["6ywHVA3hVlRliRKoxMGDwn", "גיטרה וכינור", "אריק איינשטיין", 1973, "1748633e8a7dbae11cc17af0eff45c51a921f966"], ["6curRKNltpU23TF44qIJVA", "יו יה", "כוורת", 1973, "8fbdff4a1feb12d6a7b1ea254659c334921488e0"], ["1rsnnM7vH8MgNUzHNk3vz6", "היא כל כך יפה", "כוורת", 1975, "73a6c06337a37a76a21e68476b3fbdb027776af6"], ["4NTCu9EVfNrVKD24vHMnig", "סע לאט", "אריק איינשטיין", 1980, "103e6c7fad0d59608e4370302d9c60c7653c7541"], ["5DrKHIoKhGgqJCvHChRwbo", "אלינור", "זוהר ארגוב", 1980, "fae7e784fed16a4c3061dfd887ac2127979008ef"], ["6E5RGUZgjwkp2JdTFxnu7g", "הפרח בגני", "זוהר ארגוב", 1982, "c4dfb42cda84020d6f7e92cc0db0b5b100044b02"], ["6FoEefVJrs7BKLyqa2FaA0", "יושב על הגדר", "אריק איינשטיין", 1982, "9f8750558129bce5fa5312b19fbfe1952a92d333"], ["7CatCiW8BrIXSDw7JS5ICg", "חי", "עפרה חזה", 1983, "31c95eee2bff870d6fea1f2b62bc55ed21c5de55"], ["30HZfUucfwWAOVAVUCsfJj", "בלדה לסוכן כפול", "משינה", 1985, "195f20fdc479262c64c0a0e56065a7c6b5c8f515"], ["0EJekbVYUm30jaM7E4VPaw", "רכבת לילה לקהיר", "משינה", 1986, "7f3f6922f7d3aa8d84845b79171e461fa9548af8"], ["5H2cu3c0Jswxu3RJ4E0pYF", "עוף גוזל", "אריק איינשטיין", 1987, "c96e9c6f150beacf7b10688f322b583d35eec825"], ["2kmTNBAdOG7TQE3MhNeeZr", "פחות אבל כואב", "יהודה פוליקר", 1990, "50fac7ad75e512f192832a6281459dda0382d943"], ["6HjAwBTrEMjPhAximoGzJc", "ציפור מדבר", "אתניקס", 1990, "0a5e772fe954e531d84424c744ad590abd4a799f"], ["0jDVIo7tXoU9RinLbiSIQX", "ג'סיקה", "אתניקס", 1993, "da1bd46aff1429bb85ed48ccefd07011838fb32d"], ["2wuXk3gEzfgeV1qEcEmuRB", "אור הירח", "אביב גפן", 1993, "51acdea6bdf172c2dd69254c47b5cec3966e6c71"], ["0EItG9IYrhffJ2MOU9pW0Q", "ממעמקים", "הפרויקט של עידן רייכל", 2003, "b51c9501ec2e8bedd3a25d99883cf51250a7c5f5"], ["7lj6Q2baUoU8Vxvjlmfw0k", "שאריות של החיים", "הפרויקט של עידן רייכל ואמיר דדון", 2008, "1362ef17a27b41be92bc2be3bd5b5b5433098238"], ["07uIhNfeg1X7QZBl5BRxUK", "אוחילה", "ישי ריבו", 2019, "8597a6236d8919d733ba472ef3c861b4baeeda08"], ["1JWgLV9n7Red2x6qwE2K25", "עם ישראל חי", "אייל גולן", 2023, "804f2fbfa5dc5e620cc2fc3f9996e033c75b05df"], ["1gbmG8alrljzmr6Ta0byg8", "לראות אותה היום", "תיסלם", 1981, "cce99a3a842ee43ce210eb39bc7eebf1cc9102fc"], ["2FSBbbVSOernxzABZDq3Na", "יום שישי", "בנזין", 1982, "610a649ae188be456272e755624ba1c7ebed9d21"], ["1PE84W9bW0Z7rOQBZlrTAR", "אנחנו נשארים בארץ", "כמו צועני", 1985, "103d449c9233531f18d3920496280284c2216f00"], ["1E5fBKwn2qRqrCUxnqKzSs", "שביל הבריחה", "ריטה", 1986, "1e016b6d9e5a42bd252122d310e7bbafc9464e60"], ["3hdRWmkFbPAgGeCUHXnenG", "ריקוד המכונה", "משינה", 1989, "5cb7f08098bf3952cb24405e078594a70d5e6fff"], ["0LUGBbUeMaIc7z2ZQAIp9j", "ציירי לך שפם", "נוער שוליים", 1990, "91e6a702f795f16b565bbb69dc48459c9ebd8329"], ["5XR3l0Hjqd8hNF41ymFG3n", "הקיץ האחרון", "שפיות זמנית", 1991, "50e4890b32058ff8af35904151b18cbda920ef95"], ["2JgH4aj4Afie8gZa4T6vmG", "אהבה קצרה", "מאיר בנאי", 1992, "f7c5ab851e6fe03a2d96f5eb6e2e36578704fde4"], ["396NwnQOITfA3WhhgllCm4", "האם להיות בך מאוהב", "אביב גפן", 1994, "5c0d75f8e3665bc543b69c85d44543efa7d8a4c8"], ["0NnecF2AT3b6qCJHOIATJ3", "זה כל הקסם", "נמרוד לב ואורלי פרל", 1999, "3885d9e36f1ac7045345e71620d213b583566de7"], ["5Pwh5y6v8rgxxdANFU4iud", "לכל אחד יש", "שלומי שבת וליאור נרקיס", 2000, "808e9eb3bd985ed1d81c43a95baf9e6492eaa48c"], ["7jbmHNja5Ifm14GCKa3CFO", "יאללה לך הביתה מוטי", "שרית חדד", 2001, "6bf1b8bc8ac05d5f2d342d7f92e00fd212fa590c"], ["5IR8i9AE0Z3BRXQhUZ3igu", "יום ועוד יומיים", "שי גבסו", 2004, "5f15172d7e8cc478d9820f4efd35e9f4231b7f18"], ["0FLFEa0I3hiNAEomZrVkW4", "השקט שנשאר", "שירי מימון", 2005, "349daf918f5d8bc03472c22851c949b72330951d"], ["2tWpGexLmGbQbWE22dh9nr", "ואת", "הראל סקעת", 2006, "8629410e125b6946c9b8abd1c097fec59d3ef2d0"], ["5DKk4IfVQOmaL9QFQfQzMk", "עכשיו אתה חוזר בחזרה", "מירי מסיקה", 2007, "be7d8192e2baf03cab1d7dac4fd91d6eea26b5bf"], ["0G9A7qhIklWOHjbyb3i7D8", "הוזה אותך מולי", "אייל גולן", 2008, "e7b2b1798369f4dd0bae71a4b2ada99ec8b8299d"], ["3xLpx2p3TdfREJu5o0NZtt", "זה אני", "אייל גולן", 2009, "4153cb5899998ce8646fd97215598f518356da32"], ["4a79nfLv9E7yUT43oHtDs9", "תגידו לה", "דודו אהרון", 2010, "cf497bad0eeb4fb090b765858e1a057611555368"], ["0srnAxRm1lFWWiacRsVmaT", "כאב של לוחמים", "עידן עמדי", 2011, "daaf9e93e68370bec1c4d7f715b475d57632dd4a"], ["2Yfd4lEjv3Ah7lLHEAYX50", "נגמר", "עידן עמדי", 2013, "a2f0cd470d40dcc5251fd8e6a25aeb0bd56aa387"], ["0xCmW9340SREOEjRkJU3ln", "תרגיל בהתעוררות", "שלומי שבן וחוה אלברשטיין", 2014, "6dd503dc381ed3bc93453d8b26cadb0ef7560b54"], ["1fGMTdilaUFQ0RUxlxrkOd", "סלסולים", "סטטיק ובן אל תבורי", 2016, "58c47855e7a0b8bb5d75354142b6fc616f63c0e1"], ["7DfW6Jg6cRCi0OtRHpOSqX", "תבואי היום", "אייל גולן", 2017, "db556e49bf6a9a9a51e06b307aa39b49974de8f0"], ["72W6xVQGdKHQl348KYgwg2", "שלמים", "עידן חביב", 2020, "919e62bf7edda745f600456198eba4e61c80d770"], ["2e9p1raOBNU13LNN8l2m51", "שיר לשלום", "להקת הנח\"ל", 1969, "b2352cfa54a042b06baa68983e7d601471027ab4"], ["3wWhgDOlW4HVSqaCc6jGT0", "לו יהי", "חוה אלברשטיין", 1973, "c16d86b0a2158f603b47b9f1c3efad9516483f9b"]];
+let order=[...S.keys()].sort(()=>Math.random()-.5),i=0;
+const au=document.getElementById('au'),disc=document.getElementById('disc'),ans=document.getElementById('ans'),err=document.getElementById('err'),prog=document.getElementById('prog');
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function load(){const s=S[order[i]];au.src='https://p.scdn.co/mp3-preview/'+s[4]+'.mp3';disc.classList.remove('on');prog.style.width=0;err.textContent='';
+ans.innerHTML='<div class="q">?</div><div style="opacity:.6">באיזו שנה יצא השיר?</div>';
+document.getElementById('count').textContent='שיר '+(i+1)+' מתוך '+S.length}
+disc.onclick=()=>{if(au.paused){au.play().then(()=>disc.classList.add('on')).catch(()=>err.textContent='לא הצלחתי לנגן — נסה ללחוץ שוב')}else{au.pause();disc.classList.remove('on')}};
+au.ontimeupdate=()=>{prog.style.width=(au.currentTime/(au.duration||30)*100)+'%'};
+au.onended=()=>disc.classList.remove('on');
+au.onerror=()=>{err.textContent='השיר לא נטען — עברו לשיר הבא'};
+document.getElementById('rev').onclick=()=>{const s=S[order[i]];
+ans.innerHTML='<div class="year">'+s[3]+'</div><div class="t">'+esc(s[1])+'</div><div class="a">'+esc(s[2])+'</div><a href="https://open.spotify.com/track/'+s[0]+'" target="_blank">לשיר המלא בספוטיפיי</a>'};
+document.getElementById('nxt').onclick=()=>{au.pause();i=(i+1)%S.length;if(i==0)order.sort(()=>Math.random()-.5);load()};
+load();
+</script></body></html>
